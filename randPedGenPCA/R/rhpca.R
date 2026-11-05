@@ -53,7 +53,8 @@ randHxSVD <- function(
     rho,
     q,
     l,
-    symmetryTol = 1e-8) {
+    symmetryTol = 1e-8,
+    oracle = NULL) {
 
     centred    <- match.arg(centred)
     for (name in c("rho", "q", "l")) {
@@ -86,8 +87,9 @@ randHxSVD <- function(
     input         <- inputHx(Li = Li, Z = M, genotyped = rownames(M))
     all_idx       <- input$nind
 
-    oracle <- makeHxOperator(input, centredH, centred, alleleFreq,
-                             epsilon, na.rm, blockSize)
+    if (is.null(oracle))
+        oracle <- makeHxOperator(input, centredH, centred, alleleFreq,
+                                 epsilon, na.rm, blockSize)
     max_rank <- length(all_idx) - as.integer(centredH)
     if (rho > max_rank)
         stop(sprintf("Requested rho = %d exceeds operator rank bound %d.", rho, max_rank), call. = FALSE)
@@ -259,18 +261,13 @@ rhpca.default <- function(
 
     centred    <- match.arg(centred)
 
+    if (is.matrix(X)) X <- Matrix::Matrix(X, sparse = TRUE)
+    input <- inputHx(Li = X, Z = M, genotyped = rownames(M))
+    oracle <- makeHxOperator(input, centredH, centred, alleleFreq,
+                             epsilon, na.rm, blockSize)
     totVar <- if (!is.null(numVectorsTrace)) {
-        hutchH(
-            X          = X,
-            M          = M,
-            centredH   = centredH,
-            centred    = centred,
-            alleleFreq = alleleFreq,
-            epsilon    = epsilon,
-            na.rm      = na.rm,
-            blockSize  = blockSize,
-            numVectors = numVectorsTrace
-        )
+        hutchHxOracle(oracle, input$nind, numVectorsTrace,
+                      centredH = centredH, centred = centred)
     } else NULL
 
     pc <- randHxSVD(
@@ -286,7 +283,8 @@ rhpca.default <- function(
         rho        = rho,
         q          = q,
         l          = l,
-        symmetryTol = symmetryTol
+        symmetryTol = symmetryTol,
+        oracle     = oracle
     )
 
     class(pc) <- "rhpca"
@@ -321,39 +319,14 @@ rhpca.pedigree <- function(
         pedigreeTools::getLInv(X, gamma = gamma)
     }
 
-    totVar <- if (!is.null(numVectorsTrace)) {
-        hutchH(
-            X          = Li,
-            M          = M,
-            centredH   = centredH,
-            centred    = centred,
-            alleleFreq = alleleFreq,
-            epsilon    = epsilon,
-            na.rm      = na.rm,
-            blockSize  = blockSize,
-            numVectors = numVectorsTrace
-        )
-    } else NULL
-
-    pc <- randHxSVD(
-        Li         = Li,
-        M          = M,
-        centredH   = centredH,
-        centred    = centred,
-        alleleFreq = alleleFreq,
-        epsilon    = epsilon,
-        na.rm      = na.rm,
-        blockSize  = blockSize,
-        totVar     = totVar,
-        rho        = rho,
-        q          = q,
-        l          = l,
-        symmetryTol = symmetryTol
+    rhpca.default(
+        X = Li, M = M, centredH = centredH, centred = centred,
+        alleleFreq = alleleFreq, epsilon = epsilon, na.rm = na.rm,
+        blockSize = blockSize, numVectorsTrace = numVectorsTrace,
+        rho = rho, q = q, l = l, symmetryTol = symmetryTol
     )
-
-    class(pc) <- "rhpca"
-    pc
 }
+
 
 
 #' @method summary rhpca

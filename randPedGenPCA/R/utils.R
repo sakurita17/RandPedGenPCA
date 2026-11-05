@@ -63,7 +63,9 @@ makeHxOperator <- function(input, centredH, centred, alleleFreq, epsilon,
         alleleFreq <- computeAlleleFreq(input$Z, na.rm, blockSize)
         centred <- "alleleFreq"
     }
-    force(input); force(centredH); force(centred); force(alleleFreq)
+    # One context per fixed operator, shared by trace estimation and PCA.
+    masuda <- pedigreeTools::prepareMasuda(input$Li, input$genotyped)
+    force(input); force(centredH); force(centred); force(alleleFreq); force(masuda)
     function(V) {
         V <- as.matrix(V)
         if (!ncol(V)) return(V)
@@ -72,7 +74,7 @@ makeHxOperator <- function(input, centredH, centred, alleleFreq, epsilon,
             Li = input$Li, M = input$Z, X = V,
             genotyped = input$genotyped, non_genotyped = input$non_genotyped,
             centred = centred, alleleFreq = alleleFreq, epsilon = epsilon,
-            na.rm = na.rm, blockSize = blockSize
+            na.rm = na.rm, blockSize = blockSize, masuda = masuda
         )
         if (centredH) ans <- centerCols(ans)
         ans

@@ -82,6 +82,22 @@ hutchH <- function(
     input         <- inputHx(Li = Li, Z = M, genotyped = genotyped)
     nind          <- input$nind
 
+    oracle <- makeHxOperator(input, centredH, centred, alleleFreq,
+                             epsilon, na.rm, blockSize)
+    hutchHxOracle(oracle, nind, numVectors, sketchFrac, centredH, centred)
+}
+
+# Apply Hutch++ to an existing fixed operator without creating another cache.
+#' @noRd
+hutchHxOracle <- function(oracle, nind, numVectors, sketchFrac = 2 / 3,
+                           centredH = FALSE, centred = "0.5") {
+    numVectors <- as.integer(numVectors)
+    if (length(numVectors) != 1L || is.na(numVectors) || numVectors < 2L)
+        stop("numVectors must be greater than or equal to 2.", call. = FALSE)
+    if (!is.numeric(sketchFrac) || length(sketchFrac) != 1L ||
+        !is.finite(sketchFrac) || sketchFrac <= 0 || sketchFrac >= 1)
+        stop("sketchFrac must be between 0 and 1.", call. = FALSE)
+
     dimension      <- length(nind)
     sketchQueries  <- round(numVectors * sketchFrac / 2)
     hutchQueries   <- numVectors - sketchQueries
@@ -96,8 +112,6 @@ hutchH <- function(
         ncol = sketchQueries
     )
     rownames(S) <- nind
-    oracle <- makeHxOperator(input, centredH, centred, alleleFreq,
-                             epsilon, na.rm, blockSize)
     HS <- oracle(S)
     Q <- orthHx(HS, centredH)
 
