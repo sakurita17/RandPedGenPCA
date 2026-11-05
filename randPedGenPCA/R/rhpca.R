@@ -134,6 +134,12 @@ randHxSVD <- function(
         eigenvalue_tolerance = e$eigen_tol, sketch_rank = ncol(Q),
         trace_estimate = totVar
     )
+    context <- attr(oracle, "masuda")
+    if (!is.null(context)) {
+        diagnostic <- attr(out, "diagnostics")
+        diagnostic$solver <- pedigreeTools::masudaDiagnostics(context)
+        attr(out, "diagnostics") <- diagnostic
+    }
     if (!is.null(totVar)) {
         if (length(totVar) != 1L || !is.finite(totVar) || totVar <= e$eigen_tol ||
             totVar < sum(pmax(d, 0)) - e$eigen_tol) {
@@ -189,6 +195,12 @@ randHxSVD <- function(
 #' @param l Integer. Total random vectors used for the range finder
 #'   (default \code{rho + 10}). Must be at least \code{rho}; oversampling is
 #'   \code{l - rho}.
+#' @param solver Non-genotyped block solver: cached Cholesky (default),
+#'   matrix-free PCG, or exact pedigree-factor dependency reduction plus Cholesky.
+#' @param solver_tol Relative true-residual tolerance for PCG. PCG is approximate.
+#' @param solver_maxiter Maximum PCG iterations per right-hand side. Failure to
+#'   converge is an error; no silent direct-solver fallback is used.
+#' @param solver_preconditioner Jacobi diagonal scaling (default) or none for PCG.
 #' @param symmetryTol Relative Frobenius symmetry tolerance for the reduced
 #'   matrix (default \code{1e-8}). This diagnostic threshold is not universal;
 #'   investigate conditioning and alignment before changing it.
@@ -208,8 +220,8 @@ randHxSVD <- function(
 #' rejects materially indefinite matrices. The returned \code{d} contains
 #' non-negative singular values, equal to eigenvalues for a PSD operator.
 #'
-#' Scores use the original eigenvalue scaling U*d, consistent with the
-#' U*Lambda convention in rppca. \code{tcrossprod(x)} approximates the
+#' Scores use the original eigenvalue scaling \code{U * d}, consistent with the
+#' \code{U * Lambda} convention in rppca. \code{tcrossprod(x)} approximates the
 #' dominant low-rank part of K squared. The reported \code{sdev} and
 #' \code{varProps} retain their relationship-eigenvalue definitions.
 #' The \code{diagnostics} attribute records symmetry error and tolerance,
@@ -257,6 +269,10 @@ rhpca.default <- function(
     q               = 2,
     l               = rho + 10L,
     symmetryTol     = 1e-8,
+    solver          = c("cholesky", "pcg", "reduced"),
+    solver_tol      = 1e-10,
+    solver_maxiter  = 1000L,
+    solver_preconditioner = c("jacobi", "none"),
     ...) {
 
     centred    <- match.arg(centred)
@@ -264,7 +280,8 @@ rhpca.default <- function(
     if (is.matrix(X)) X <- Matrix::Matrix(X, sparse = TRUE)
     input <- inputHx(Li = X, Z = M, genotyped = rownames(M))
     oracle <- makeHxOperator(input, centredH, centred, alleleFreq,
-                             epsilon, na.rm, blockSize)
+                             epsilon, na.rm, blockSize, solver, solver_tol,
+                             solver_maxiter, solver_preconditioner)
     totVar <- if (!is.null(numVectorsTrace)) {
         hutchHxOracle(oracle, input$nind, numVectorsTrace,
                       centredH = centredH, centred = centred)
@@ -309,6 +326,10 @@ rhpca.pedigree <- function(
     q               = 2,
     l               = rho + 10L,
     symmetryTol     = 1e-8,
+    solver          = c("cholesky", "pcg", "reduced"),
+    solver_tol      = 1e-10,
+    solver_maxiter  = 1000L,
+    solver_preconditioner = c("jacobi", "none"),
     ...) {
 
     centred    <- match.arg(centred)
@@ -323,7 +344,9 @@ rhpca.pedigree <- function(
         X = Li, M = M, centredH = centredH, centred = centred,
         alleleFreq = alleleFreq, epsilon = epsilon, na.rm = na.rm,
         blockSize = blockSize, numVectorsTrace = numVectorsTrace,
-        rho = rho, q = q, l = l, symmetryTol = symmetryTol
+        rho = rho, q = q, l = l, symmetryTol = symmetryTol,
+        solver = solver, solver_tol = solver_tol, solver_maxiter = solver_maxiter,
+        solver_preconditioner = solver_preconditioner
     )
 }
 

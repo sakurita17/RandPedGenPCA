@@ -22,6 +22,10 @@ rhpca(X, ...)
   q = 2,
   l = rho + 10L,
   symmetryTol = 1e-08,
+  solver = c("cholesky", "pcg", "reduced"),
+  solver_tol = 1e-10,
+  solver_maxiter = 1000L,
+  solver_preconditioner = c("jacobi", "none"),
   ...
 )
 
@@ -40,6 +44,10 @@ rhpca(X, ...)
   q = 2,
   l = rho + 10L,
   symmetryTol = 1e-08,
+  solver = c("cholesky", "pcg", "reduced"),
+  solver_tol = 1e-10,
+  solver_maxiter = 1000L,
+  solver_preconditioner = c("jacobi", "none"),
   ...
 )
 }
@@ -91,6 +99,16 @@ of additional \code{getHx()} calls.}
 matrix (default \code{1e-8}). This diagnostic threshold is not universal;
 investigate conditioning and alignment before changing it.}
 
+\item{solver}{Non-genotyped block solver: cached Cholesky (default),
+matrix-free PCG, or exact pedigree-factor dependency reduction plus Cholesky.}
+
+\item{solver_tol}{Relative true-residual tolerance for PCG. PCG is approximate.}
+
+\item{solver_maxiter}{Maximum PCG iterations per right-hand side. Failure to
+converge is an error; no silent direct-solver fallback is used.}
+
+\item{solver_preconditioner}{Jacobi diagonal scaling (default) or none for PCG.}
+
 \item{gamma}{Optional value passed to \code{pedigreeTools::getLInv()} when
 \code{X} is a pedigree object.}
 }
@@ -130,8 +148,8 @@ epsilon times the reduced dimension times its largest singular value
 rejects materially indefinite matrices. The returned \code{d} contains
 non-negative singular values, equal to eigenvalues for a PSD operator.
 
-Scores use the original eigenvalue scaling U*d, consistent with the
-U*Lambda convention in rppca. \code{tcrossprod(x)} approximates the
+Scores use the original eigenvalue scaling \code{U * d}, consistent with the
+\code{U * Lambda} convention in rppca. \code{tcrossprod(x)} approximates the
 dominant low-rank part of K squared. The reported \code{sdev} and
 \code{varProps} retain their relationship-eigenvalue definitions.
 The \code{diagnostics} attribute records symmetry error and tolerance,

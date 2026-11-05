@@ -56,7 +56,8 @@ inputHx <- function(Li, Z, genotyped = NULL) {
 # Apply exactly the same operator in PCA and Hutch++, without forming H or C.
 #' @noRd
 makeHxOperator <- function(input, centredH, centred, alleleFreq, epsilon,
-                           na.rm, blockSize) {
+                           na.rm, blockSize, solver = "cholesky", solver_tol = 1e-10,
+                           solver_maxiter = 1000L, solver_preconditioner = "jacobi") {
     if (!is.logical(centredH) || length(centredH) != 1L || is.na(centredH))
         stop("centredH must be TRUE or FALSE.", call. = FALSE)
     if (identical(centred, "observed")) {
@@ -64,9 +65,11 @@ makeHxOperator <- function(input, centredH, centred, alleleFreq, epsilon,
         centred <- "alleleFreq"
     }
     # One context per fixed operator, shared by trace estimation and PCA.
-    masuda <- pedigreeTools::prepareMasuda(input$Li, input$genotyped)
+    masuda <- pedigreeTools::prepareMasuda(input$Li, input$genotyped,
+        method = solver, tol = solver_tol, maxiter = solver_maxiter,
+        preconditioner = solver_preconditioner)
     force(input); force(centredH); force(centred); force(alleleFreq); force(masuda)
-    function(V) {
+    oracle <- function(V) {
         V <- as.matrix(V)
         if (!ncol(V)) return(V)
         if (centredH) V <- centerCols(V)
@@ -79,6 +82,8 @@ makeHxOperator <- function(input, centredH, centred, alleleFreq, epsilon,
         if (centredH) ans <- centerCols(ans)
         ans
     }
+    attr(oracle, "masuda") <- masuda
+    oracle
 }
 
 # Pivoted QR avoids completing a rank-deficient sketch with arbitrary columns.

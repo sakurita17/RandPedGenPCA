@@ -16,7 +16,11 @@ hutchH(
   gamma = NULL,
   genotyped = NULL,
   numVectors = 10,
-  sketchFrac = 2/3
+  sketchFrac = 2/3,
+  solver = c("cholesky", "pcg", "reduced"),
+  solver_tol = 1e-10,
+  solver_maxiter = 1000L,
+  solver_preconditioner = c("jacobi", "none")
 )
 }
 \arguments{
@@ -55,6 +59,15 @@ or \code{"alleleFreq"}.}
 \code{2/3}). The sketch has s = round(numVectors * sketchFrac / 2)
 vectors and the residual has t = numVectors - s. This convention is
 preserved; numVectors is not a strict matrix-vector product budget.}
+
+\item{solver}{Non-genotyped block solver: cached Cholesky, matrix-free PCG,
+or exact dependency reduction followed by Cholesky.}
+
+\item{solver_tol}{Relative true-residual PCG tolerance.}
+
+\item{solver_maxiter}{Maximum PCG iterations per right-hand side.}
+
+\item{solver_preconditioner}{Jacobi diagonal scaling or none for PCG.}
 }
 \value{
 A single numeric: the estimated trace of H or CHC.  Carries attributes

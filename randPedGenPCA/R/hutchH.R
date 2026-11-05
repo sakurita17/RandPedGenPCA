@@ -26,6 +26,11 @@
 #' @param genotyped Optional character vector of genotyped IDs.  If \code{NULL},
 #'   \code{rownames(M)} is used.
 #' @param numVectors Total number of random vectors (must be \eqn{\ge 2}).
+#' @param solver Non-genotyped block solver: cached Cholesky, matrix-free PCG,
+#'   or exact dependency reduction followed by Cholesky.
+#' @param solver_tol Relative true-residual PCG tolerance.
+#' @param solver_maxiter Maximum PCG iterations per right-hand side.
+#' @param solver_preconditioner Jacobi diagonal scaling or none for PCG.
 #' @param sketchFrac Allocation parameter strictly between 0 and 1 (default
 #'   \code{2/3}). The sketch has s = round(numVectors * sketchFrac / 2)
 #'   vectors and the residual has t = numVectors - s. This convention is
@@ -61,7 +66,9 @@ hutchH <- function(
     gamma      = NULL,
     genotyped  = NULL,
     numVectors = 10,
-    sketchFrac = 2 / 3) {
+    sketchFrac = 2 / 3,
+    solver = c("cholesky", "pcg", "reduced"), solver_tol = 1e-10,
+    solver_maxiter = 1000L, solver_preconditioner = c("jacobi", "none")) {
 
     centred    <- match.arg(centred)
     numVectors <- as.integer(numVectors)
@@ -83,7 +90,8 @@ hutchH <- function(
     nind          <- input$nind
 
     oracle <- makeHxOperator(input, centredH, centred, alleleFreq,
-                             epsilon, na.rm, blockSize)
+                             epsilon, na.rm, blockSize, solver, solver_tol,
+                             solver_maxiter, solver_preconditioner)
     hutchHxOracle(oracle, nind, numVectors, sketchFrac, centredH, centred)
 }
 

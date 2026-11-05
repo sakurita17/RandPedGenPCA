@@ -1,3 +1,11 @@
+# randPedGenPCA 0.0.0.9002
+
+* OPT-002: expose solver, solver_tol, solver_maxiter and solver_preconditioner
+  controls for PCA and Hutch++. Cached Cholesky remains the default.
+* Add matrix-free PCG (approximate) and exact factor-dependency reduction options.
+* Save plain solver diagnostics in the PCA diagnostic attribute.
+* Require pedigreeTools >= 0.2.0.9002. No solver silently replaces a failed PCG run.
+
 # randPedGenPCA 0.0.0.9001
 
 * OPT-001 (2026-11-05): prepare one bound Masuda factorization per fixed H/CHC
