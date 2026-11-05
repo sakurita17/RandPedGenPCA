@@ -22,7 +22,7 @@ rhpca(X, ...)
   q = 2,
   l = rho + 10L,
   symmetryTol = 1e-08,
-  solver = c("cholesky", "pcg", "reduced"),
+  solver = c("reduced", "cholesky", "pcg"),
   solver_tol = 1e-10,
   solver_maxiter = 1000L,
   solver_preconditioner = c("jacobi", "none"),
@@ -44,7 +44,7 @@ rhpca(X, ...)
   q = 2,
   l = rho + 10L,
   symmetryTol = 1e-08,
-  solver = c("cholesky", "pcg", "reduced"),
+  solver = c("reduced", "cholesky", "pcg"),
   solver_tol = 1e-10,
   solver_maxiter = 1000L,
   solver_preconditioner = c("jacobi", "none"),
@@ -99,8 +99,9 @@ of additional \code{getHx()} calls.}
 matrix (default \code{1e-8}). This diagnostic threshold is not universal;
 investigate conditioning and alignment before changing it.}
 
-\item{solver}{Non-genotyped block solver: cached Cholesky (default),
-matrix-free PCG, or exact pedigree-factor dependency reduction plus Cholesky.}
+\item{solver}{The production default is exact dependency reduction followed
+by cached Cholesky for every pedigree size. Unreduced cached Cholesky and
+matrix-free PCG remain explicit reference/experimental alternatives.}
 
 \item{solver_tol}{Relative true-residual tolerance for PCG. PCG is approximate.}
 

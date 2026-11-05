@@ -26,8 +26,8 @@
 #' @param genotyped Optional character vector of genotyped IDs.  If \code{NULL},
 #'   \code{rownames(M)} is used.
 #' @param numVectors Total number of random vectors (must be \eqn{\ge 2}).
-#' @param solver Non-genotyped block solver: cached Cholesky, matrix-free PCG,
-#'   or exact dependency reduction followed by Cholesky.
+#' @param solver Exact dependency reduction followed by cached Cholesky is the
+#'   production default for every size. Other options are explicit references.
 #' @param solver_tol Relative true-residual PCG tolerance.
 #' @param solver_maxiter Maximum PCG iterations per right-hand side.
 #' @param solver_preconditioner Jacobi diagonal scaling or none for PCG.
@@ -67,7 +67,7 @@ hutchH <- function(
     genotyped  = NULL,
     numVectors = 10,
     sketchFrac = 2 / 3,
-    solver = c("cholesky", "pcg", "reduced"), solver_tol = 1e-10,
+    solver = c("reduced", "cholesky", "pcg"), solver_tol = 1e-10,
     solver_maxiter = 1000L, solver_preconditioner = c("jacobi", "none")) {
 
     centred    <- match.arg(centred)

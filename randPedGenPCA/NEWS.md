@@ -1,3 +1,11 @@
+# randPedGenPCA 0.0.0.9003
+
+* Use one production route for every pedigree/genotyping size: exact dependency
+  reduction followed by one cached direct factorization shared by Hutch++ and PCA.
+* Select reduced by default in PCA, standalone Hutch++ and implicit operators.
+* Cholesky and PCG remain explicit experimental/reference options; no size-based
+  strategy switch is introduced. Public calls need no solver selection.
+
 # randPedGenPCA 0.0.0.9002
 
 * OPT-002: expose solver, solver_tol, solver_maxiter and solver_preconditioner

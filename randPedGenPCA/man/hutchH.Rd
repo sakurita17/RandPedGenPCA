@@ -17,7 +17,7 @@ hutchH(
   genotyped = NULL,
   numVectors = 10,
   sketchFrac = 2/3,
-  solver = c("cholesky", "pcg", "reduced"),
+  solver = c("reduced", "cholesky", "pcg"),
   solver_tol = 1e-10,
   solver_maxiter = 1000L,
   solver_preconditioner = c("jacobi", "none")
@@ -60,8 +60,8 @@ or \code{"alleleFreq"}.}
 vectors and the residual has t = numVectors - s. This convention is
 preserved; numVectors is not a strict matrix-vector product budget.}
 
-\item{solver}{Non-genotyped block solver: cached Cholesky, matrix-free PCG,
-or exact dependency reduction followed by Cholesky.}
+\item{solver}{Exact dependency reduction followed by cached Cholesky is the
+production default for every size. Other options are explicit references.}
 
 \item{solver_tol}{Relative true-residual PCG tolerance.}
 

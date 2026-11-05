@@ -56,8 +56,10 @@ inputHx <- function(Li, Z, genotyped = NULL) {
 # Apply exactly the same operator in PCA and Hutch++, without forming H or C.
 #' @noRd
 makeHxOperator <- function(input, centredH, centred, alleleFreq, epsilon,
-                           na.rm, blockSize, solver = "cholesky", solver_tol = 1e-10,
+                           na.rm, blockSize, solver = "reduced", solver_tol = 1e-10,
                            solver_maxiter = 1000L, solver_preconditioner = "jacobi") {
+    solver <- match.arg(solver, c("reduced", "cholesky", "pcg"))
+    solver_preconditioner <- match.arg(solver_preconditioner, c("jacobi", "none"))
     if (!is.logical(centredH) || length(centredH) != 1L || is.na(centredH))
         stop("centredH must be TRUE or FALSE.", call. = FALSE)
     if (identical(centred, "observed")) {

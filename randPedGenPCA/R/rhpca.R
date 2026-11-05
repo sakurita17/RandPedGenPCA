@@ -195,8 +195,9 @@ randHxSVD <- function(
 #' @param l Integer. Total random vectors used for the range finder
 #'   (default \code{rho + 10}). Must be at least \code{rho}; oversampling is
 #'   \code{l - rho}.
-#' @param solver Non-genotyped block solver: cached Cholesky (default),
-#'   matrix-free PCG, or exact pedigree-factor dependency reduction plus Cholesky.
+#' @param solver The production default is exact dependency reduction followed
+#'   by cached Cholesky for every pedigree size. Unreduced cached Cholesky and
+#'   matrix-free PCG remain explicit reference/experimental alternatives.
 #' @param solver_tol Relative true-residual tolerance for PCG. PCG is approximate.
 #' @param solver_maxiter Maximum PCG iterations per right-hand side. Failure to
 #'   converge is an error; no silent direct-solver fallback is used.
@@ -269,7 +270,7 @@ rhpca.default <- function(
     q               = 2,
     l               = rho + 10L,
     symmetryTol     = 1e-8,
-    solver          = c("cholesky", "pcg", "reduced"),
+    solver          = c("reduced", "cholesky", "pcg"),
     solver_tol      = 1e-10,
     solver_maxiter  = 1000L,
     solver_preconditioner = c("jacobi", "none"),
@@ -326,7 +327,7 @@ rhpca.pedigree <- function(
     q               = 2,
     l               = rho + 10L,
     symmetryTol     = 1e-8,
-    solver          = c("cholesky", "pcg", "reduced"),
+    solver          = c("reduced", "cholesky", "pcg"),
     solver_tol      = 1e-10,
     solver_maxiter  = 1000L,
     solver_preconditioner = c("jacobi", "none"),
