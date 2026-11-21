@@ -1,7 +1,7 @@
 Package: randPedGenPCA
 Type: Package
 Title: Randomized PCA for Pedigree-Based Genomic Relationship Matrices
-Version: 0.0.0.9003
+Version: 0.0.0.9004
 Authors@R: person("Jaime", "Ortiz", role = c("aut", "cre"),
     email = "jania_2004@hotmail.com")
 Description: Fast randomized PCA and Hutch++ trace estimation for the implicit
@@ -17,7 +17,7 @@ Imports:
     ggplot2,
     Matrix,
     methods,
-    pedigreeTools (>= 0.2.0.9002)
+    pedigreeTools (>= 0.2.0.9004)
 Suggests:
     testthat (>= 3.0.0)
 Config/testthat/edition: 3

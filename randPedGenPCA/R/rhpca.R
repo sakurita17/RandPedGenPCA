@@ -181,7 +181,10 @@ randHxSVD <- function(
 #'   (default \code{0.01}).
 #' @param na.rm Logical.  If \code{TRUE}, missing genotypes are ignored when
 #'   computing observed allele frequencies.
-#' @param blockSize Number of markers processed per block.
+#' @param blockSize Number of markers processed per block, including ordinary
+#'   matrices. To reuse genotype preparation, pass a snapshot from
+#'   \code{pedigreeTools::prepareGx()} as \code{M}, using the same centering rule.
+#'   This keeps all centered blocks in RAM and shares them between trace and PCA.
 #' @param gamma Optional value passed to \code{pedigreeTools::getLInv()} when
 #'   \code{X} is a pedigree object.
 #' @param numVectorsTrace Optional integer.  If supplied, \code{hutchH} is called

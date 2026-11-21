@@ -8,6 +8,11 @@ centerCols <- function(x) {
 
 #' @noRd
 computeAlleleFreq <- function(Z, na.rm = TRUE, blockSize = 1000L) {
+    if (inherits(Z, "prepared_genotypes")) {
+        if (Z$centred != "observed")
+            stop("Prepare with observed frequencies before requesting observed centering.", call. = FALSE)
+        return(Z$p)
+    }
     src  <- if (inherits(Z, "legarra_Z_bigmemory")) Z$source else Z
     nsnp <- if (inherits(Z, "legarra_Z_bigmemory")) Z$nsnp   else ncol(Z)
 
