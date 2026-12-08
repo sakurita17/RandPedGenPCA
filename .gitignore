@@ -224,3 +224,6 @@ randPedPCA/tests/testthat/*.pdf
 
 # RStudio file randPedGenPCA
 randPedGenPCA/data/rhpca_large.rds
+
+# macOS
+.DS_Store
