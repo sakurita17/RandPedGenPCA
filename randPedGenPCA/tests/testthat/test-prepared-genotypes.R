@@ -6,7 +6,6 @@ test_that("one genotype snapshot is reused by trace and PCA for both solvers", {
     Li <- pedigreeTools::getLInv(ped)
     ids <- rownames(Li)[seq(2,n,by=2)]
     M <- matrix(sample(0:2,length(ids)*73,TRUE),length(ids),73,dimnames=list(ids,NULL))
-    M[1,1] <- NA_integer_
     for(rule in c("0.5","observed","alleleFreq")) {
         freq <- if(rule=="alleleFreq") seq(.1,.9,length.out=ncol(M)) else NULL
         prepared <- pedigreeTools::prepareGx(M,centred=rule,alleleFreq=freq,blockSize=13L)
@@ -28,4 +27,13 @@ test_that("one genotype snapshot is reused by trace and PCA for both solvers", {
                          attr(reference,"diagnostics")$trace_estimate,tolerance=1e-8)
         }
     }
+})
+
+test_that("missing genotypes are rejected", {
+    M <- M26
+    M[1, 1] <- NA
+    Li <- pedigreeTools::getLInv(ped26)
+    expect_error(pedigreeTools::prepareGx(M), "missing genotypes")
+    for (rule in c("0.5", "observed"))
+        expect_error(rhpca(Li, M, centred = rule, rho = 2))
 })
