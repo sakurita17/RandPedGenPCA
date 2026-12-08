@@ -79,9 +79,7 @@ marker.  Required when \code{centred = "alleleFreq"}.}
 computing observed allele frequencies.}
 
 \item{blockSize}{Number of markers processed per block, including ordinary
-matrices. To reuse genotype preparation, pass a snapshot from
-\code{pedigreeTools::prepareGx()} as \code{M}, using the same centering rule.
-This keeps all centered blocks in RAM and shares them between trace and PCA.}
+matrices.}
 
 \item{numVectorsTrace}{Optional integer.  If supplied, \code{hutchH} is called
 with this many random vectors to estimate the trace of the selected

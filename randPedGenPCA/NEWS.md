@@ -1,3 +1,9 @@
+# randPedGenPCA 0.0.0.9007
+
+* Remove support for genotypes prepared with `pedigreeTools::prepareGx()`, which
+  no longer exists. Pass the genotypes directly. Results are unchanged.
+* Require pedigreeTools >= 0.3.0.9000. CRAN 0.3 lacks the functions needed here.
+
 # randPedGenPCA 0.0.0.9005
 
 * Warn in `rhpca()` and `hutchH()` when the allele frequencies and `gamma` refer

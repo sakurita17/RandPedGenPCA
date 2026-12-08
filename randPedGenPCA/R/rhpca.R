@@ -182,9 +182,7 @@ randHxSVD <- function(
 #' @param na.rm Logical.  If \code{TRUE}, missing genotypes are ignored when
 #'   computing observed allele frequencies.
 #' @param blockSize Number of markers processed per block, including ordinary
-#'   matrices. To reuse genotype preparation, pass a snapshot from
-#'   \code{pedigreeTools::prepareGx()} as \code{M}, using the same centering rule.
-#'   This keeps all centered blocks in RAM and shares them between trace and PCA.
+#'   matrices.
 #' @param gamma Metafounder relationship matrix, passed to
 #'   \code{pedigreeTools::getLInv()} when \code{X} is a pedigree object. Required
 #'   if the pedigree contains metafounders: it is never estimated here, and
