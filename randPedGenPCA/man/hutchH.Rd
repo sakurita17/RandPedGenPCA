@@ -36,7 +36,8 @@ of H before estimating the trace of CHC; otherwise estimates the trace of H.
 This is separate from genotype centring via \code{centred}.}
 
 \item{centred}{Genotype centering method: \code{"0.5"}, \code{"observed"},
-or \code{"alleleFreq"}.}
+or \code{"alleleFreq"}. See 'Choosing allele frequencies' in
+\code{\link{rhpca}}.}
 
 \item{alleleFreq}{Optional allele frequency vector.  Required when
 \code{centred = "alleleFreq"}.}

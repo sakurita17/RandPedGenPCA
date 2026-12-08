@@ -15,7 +15,8 @@
 #'   of H before estimating the trace of CHC; otherwise estimates the trace of H.
 #'   This is separate from genotype centring via \code{centred}.
 #' @param centred Genotype centering method: \code{"0.5"}, \code{"observed"},
-#'   or \code{"alleleFreq"}.
+#'   or \code{"alleleFreq"}. See 'Choosing allele frequencies' in
+#'   \code{\link{rhpca}}.
 #' @param alleleFreq Optional allele frequency vector.  Required when
 #'   \code{centred = "alleleFreq"}.
 #' @param epsilon Numeric regularization added to the diagonal of G
@@ -78,6 +79,7 @@ hutchH <- function(
     if (!is.numeric(sketchFrac) || sketchFrac <= 0 || sketchFrac >= 1)
         stop("sketchFrac must be between 0 and 1.", call. = FALSE)
 
+    if (is(X, "pedigree")) warnGenotypeBase(centred, alleleFreq, gamma)
     Li <- if (is(X, "pedigree")) {
         if (is.null(gamma)) pedigreeTools::getLInv(X) else pedigreeTools::getLInv(X, gamma = gamma)
     } else if (is.matrix(X)) {

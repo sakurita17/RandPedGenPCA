@@ -113,8 +113,11 @@ converge is an error; no silent direct-solver fallback is used.}
 
 \item{solver_preconditioner}{Jacobi diagonal scaling (default) or none for PCG.}
 
-\item{gamma}{Optional value passed to \code{pedigreeTools::getLInv()} when
-\code{X} is a pedigree object.}
+\item{gamma}{Metafounder relationship matrix, passed to
+\code{pedigreeTools::getLInv()} when \code{X} is a pedigree object. Required
+if the pedigree contains metafounders: it is never estimated here, and
+without it metafounders are treated as ordinary unrelated founders. When
+\code{X} is an \eqn{L^{-1}} matrix, include \code{gamma} when building it.}
 }
 \value{
 An object of class \code{rhpca} with components:
@@ -162,4 +165,43 @@ If the trace is non-finite, numerically non-positive, or below the retained
 non-negative spectral sum, \code{varProps} is NA with a warning. Otherwise
 it is the eigenvalue divided by the Hutch++ trace, not a squared eigenvalue.
 Positive trace estimates still have stochastic uncertainty.
+}
+\section{Choosing allele frequencies}{
+
+G and A must refer to the same base population.
+\describe{
+\item{With metafounders}{Use \code{centred = "0.5"}. Gamma is defined
+relative to a base population with allele frequencies of 0.5
+(Christensen 2012; Legarra et al. 2015; Garcia-Baccino et al. 2017).}
+\item{Without metafounders, founder frequencies available}{Use
+\code{centred = "alleleFreq"}. A assumes unrelated founders, so G should
+use the founder allele frequencies (VanRaden 2008).}
+\item{Without metafounders, founder frequencies unknown}{\code{centred =
+    "observed"} is an approximation. It moves the genomic base to the
+genotyped individuals. Adjusting G to the genotyped block of A
+(Vitezica et al. 2011) is not implemented.}
+}
+The default, 0.5 without \code{gamma}, does not match the base of A. A warning
+is given for this combination, and for \code{gamma} with frequencies other
+than 0.5. No check is possible when \code{X} is an \eqn{L^{-1}} matrix.
+}
+
+\references{
+Christensen, O. F. (2012). Compatibility of pedigree-based and marker-based
+relationship matrices for single-step genetic evaluation. \emph{Genetics
+Selection Evolution}, 44, 37. \doi{10.1186/1297-9686-44-37}
+
+Garcia-Baccino, C. A., et al. (2017). Metafounders are related to Fst fixation
+indices and reduce bias in single-step genomic evaluations. \emph{Genetics
+Selection Evolution}, 49, 34. \doi{10.1186/s12711-017-0309-2}
+
+Legarra, A., et al. (2015). Ancestral relationships using metafounders.
+\emph{Genetics}, 200, 455-468. \doi{10.1534/genetics.115.177014}
+
+VanRaden, P. M. (2008). Efficient methods to compute genomic predictions.
+\emph{Journal of Dairy Science}, 91, 4414-4423. \doi{10.3168/jds.2007-0980}
+
+Vitezica, Z. G., et al. (2011). Bias in genomic predictions for populations
+under selection. \emph{Genetics Research}, 93, 357-366.
+\doi{10.1017/S001667231100022X}
 }

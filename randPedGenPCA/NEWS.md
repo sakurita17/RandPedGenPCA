@@ -1,3 +1,10 @@
+# randPedGenPCA 0.0.0.9005
+
+* Warn in `rhpca()` and `hutchH()` when the allele frequencies and `gamma` refer
+  to different base populations: 0.5 without `gamma`, or `gamma` with other
+  frequencies. Only for pedigree input. Numerical results are unchanged.
+* Document which allele frequencies to use with and without metafounders.
+
 # randPedGenPCA 0.0.0.9003
 
 * Use one production route for every pedigree/genotyping size: exact dependency

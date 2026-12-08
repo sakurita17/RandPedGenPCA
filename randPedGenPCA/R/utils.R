@@ -32,6 +32,28 @@ computeAlleleFreq <- function(Z, na.rm = TRUE, blockSize = 1000L) {
     p
 }
 
+# G and A must refer to the same base population. Gamma is defined relative to
+# allele frequencies of 0.5 (Christensen 2012; Legarra et al. 2015;
+# Garcia-Baccino et al. 2017). Without gamma, A assumes unrelated founders, so
+# founder allele frequencies are the matching choice (VanRaden 2008).
+# This only warns: the computation is unchanged. It needs a pedigree object,
+# because an L^{-1} matrix does not tell whether gamma was used to build it.
+#' @noRd
+warnGenotypeBase <- function(centred, alleleFreq, gamma) {
+    half <- centred == "0.5" ||
+        (centred == "alleleFreq" && is.numeric(alleleFreq) && all(alleleFreq %in% 0.5))
+    if (is.null(gamma) && half)
+        warning("Allele frequencies of 0.5 without 'gamma': G and A refer to different ",
+                "base populations. Supply metafounders and 'gamma', or use founder ",
+                "allele frequencies (centred = \"alleleFreq\"). See ?rhpca, section ",
+                "'Choosing allele frequencies'.", call. = FALSE)
+    if (!is.null(gamma) && !half)
+        warning("'gamma' is defined relative to allele frequencies of 0.5, but centred = \"",
+                centred, "\". Use centred = \"0.5\" with metafounders. See ?rhpca, ",
+                "section 'Choosing allele frequencies'.", call. = FALSE)
+    invisible(NULL)
+}
+
 #' @noRd
 inputHx <- function(Li, Z, genotyped = NULL) {
     nind <- rownames(Li)
