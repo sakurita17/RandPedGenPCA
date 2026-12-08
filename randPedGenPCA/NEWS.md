@@ -4,6 +4,8 @@
   to different base populations: 0.5 without `gamma`, or `gamma` with other
   frequencies. Only for pedigree input. Numerical results are unchanged.
 * Document which allele frequencies to use with and without metafounders.
+* Register the `print()`, `summary()`, `plot()` and `autoplot()` methods for
+  `rhpca` objects, and export `plot3D()`, `plot3DWithProj()` and `dspc()`.
 
 # randPedGenPCA 0.0.0.9003
 

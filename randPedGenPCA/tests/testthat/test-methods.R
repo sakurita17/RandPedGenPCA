@@ -1,0 +1,11 @@
+test_that("rhpca methods are registered and run", {
+  set.seed(1)
+  fit <- rhpca(pedigreeTools::getLInv(ped26), M26, rho = 3, numVectorsTrace = 20)
+  expect_output(print(fit), "26 individuals, 3 PCs")
+  expect_equal(summary(fit)$importance["Proportion of Variance", ], fit$varProps)
+  expect_output(print(summary(fit)), "Proportion of Variance")
+  expect_s3_class(ggplot2::autoplot(fit), "ggplot")
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+  expect_error(plot(fit), NA)
+})
