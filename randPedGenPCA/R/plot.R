@@ -86,12 +86,13 @@ plot3DWithProj <- function(pc, dims = c(1, 2, 3), plotProj = TRUE,
 }
 
 
-#' Add a downsampling index to an rhpca object
+#' Add a downsampling index to a PCA object
 #'
 #' Stores a subset index in the \code{ds} slot so that \code{plot.rhpca} only
-#' draws a manageable number of points.
+#' draws a manageable number of points. The PCA itself is not changed.
 #'
-#' @param pc An object of class \code{rhpca}.
+#' @param pc An object of class \code{rhpca}, or \code{rppca} from
+#'   \pkg{randPedPCA}. Both packages export functions with this name.
 #' @param to Downsampling target.  Interpreted as follows:
 #'   \itemize{
 #'     \item \code{NA} — keep all individuals.
@@ -100,10 +101,23 @@ plot3DWithProj <- function(pc, dims = c(1, 2, 3), plotProj = TRUE,
 #'     \item logical or integer vector — used directly for indexing.
 #'   }
 #'
-#' @return Invisibly, the \code{rhpca} object with a \code{ds} slot added.
+#' @return Invisibly, the same object with a \code{ds} slot added.
+#' @examples
+#' # Small pedigree: "MF" is a metafounder, the parent of the five founders.
+#' set.seed(1)
+#' id <- as.character(1:30)
+#' sire <- c("0", rep("MF", 5), sapply(6:30, function(i) sample(id[1:(i - 1)], 1)))
+#' dam <- c("0", rep("MF", 5), sapply(6:30, function(i) sample(id[1:(i - 1)], 1)))
+#' ped <- pedigreeTools::pedigree(sire = sire, dam = dam, label = c("MF", id))
+#' M <- matrix(rbinom(10 * 100, 2, 0.5), 10, dimnames = list(id[21:30], NULL))
+#' gamma <- matrix(0.4, dimnames = list("MF", "MF"))
+#'
+#' fit <- rhpca(ped, M, gamma = gamma, centred = "0.5", rho = 3, numVectorsTrace = 20)
+#' plot(dspc(fit, to = 10))
+#'
 #' @export
 dspc <- function(pc, to = 10000) {
-    stopifnot(inherits(pc, "rhpca"))
+    stopifnot(inherits(pc, c("rhpca", "rppca")))
     nr <- nrow(pc$x)
     if (length(to) == 1L) {
         if (is.na(to)) {
@@ -169,7 +183,7 @@ plot.rhpca <- function(x, dims = c(1, 2), col = NULL, xlab = NULL, ylab = NULL, 
 #' Axis labels include the percentage of variance explained when \code{varProps}
 #' is present.  Large datasets can be pre-thinned with \code{\link{dspc}}.
 #'
-#' @param x An object of class \code{rhpca}.
+#' @param object An object of class \code{rhpca}.
 #' @param dims Integer vector of length 2.  Which PCs to plot (default
 #'   \code{c(1, 2)}).
 #' @param colour Colour specification.  Either a single colour string applied to
@@ -179,18 +193,31 @@ plot.rhpca <- function(x, dims = c(1, 2), col = NULL, xlab = NULL, ylab = NULL, 
 #' @param ... Additional arguments passed to \code{ggplot2::geom_point}.
 #'
 #' @return A \code{ggplot} object.
+#' @examples
+#' # Small pedigree: "MF" is a metafounder, the parent of the five founders.
+#' set.seed(1)
+#' id <- as.character(1:30)
+#' sire <- c("0", rep("MF", 5), sapply(6:30, function(i) sample(id[1:(i - 1)], 1)))
+#' dam <- c("0", rep("MF", 5), sapply(6:30, function(i) sample(id[1:(i - 1)], 1)))
+#' ped <- pedigreeTools::pedigree(sire = sire, dam = dam, label = c("MF", id))
+#' M <- matrix(rbinom(10 * 100, 2, 0.5), 10, dimnames = list(id[21:30], NULL))
+#' gamma <- matrix(0.4, dimnames = list("MF", "MF"))
+#'
+#' fit <- rhpca(ped, M, gamma = gamma, centred = "0.5", rho = 3, numVectorsTrace = 20)
+#' ggplot2::autoplot(fit, colour = rownames(fit$x) %in% rownames(M))
+#'
 #' @importFrom ggplot2 autoplot ggplot aes geom_point labs
 #' @method autoplot rhpca
 #' @export
-autoplot.rhpca <- function(x, dims = c(1, 2), colour = NULL,
+autoplot.rhpca <- function(object, dims = c(1, 2), colour = NULL,
                            xlab = NULL, ylab = NULL, ...) {
     if (!requireNamespace("ggplot2", quietly = TRUE))
         stop("Package 'ggplot2' must be installed to use autoplot.rhpca.",
              call. = FALSE)
 
-    ss      <- suppressWarnings(summary(x)$importance)
-    scores  <- x$x
-    idx     <- if (!is.null(x$ds)) x$ds else seq_len(nrow(scores))
+    ss      <- suppressWarnings(summary(object)$importance)
+    scores  <- object$x
+    idx     <- if (!is.null(object$ds)) object$ds else seq_len(nrow(scores))
     has_var <- nrow(ss) == 3L
 
     xl <- if (!is.null(xlab)) xlab else

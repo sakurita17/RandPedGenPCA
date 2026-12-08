@@ -1,0 +1,4 @@
+^running_examples$
+^plots$
+^tests/README\.md$
+\.DS_Store$

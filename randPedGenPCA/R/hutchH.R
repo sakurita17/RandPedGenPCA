@@ -54,6 +54,18 @@
 #' \emph{SIAM Symposium on Simplicity in Algorithms (SOSA)}, 142–155.
 #' \doi{10.1137/1.9781611976496.14}
 #'
+#' @examples
+#' # Small pedigree: "MF" is a metafounder, the parent of the five founders.
+#' set.seed(1)
+#' id <- as.character(1:30)
+#' sire <- c("0", rep("MF", 5), sapply(6:30, function(i) sample(id[1:(i - 1)], 1)))
+#' dam <- c("0", rep("MF", 5), sapply(6:30, function(i) sample(id[1:(i - 1)], 1)))
+#' ped <- pedigreeTools::pedigree(sire = sire, dam = dam, label = c("MF", id))
+#' M <- matrix(rbinom(10 * 100, 2, 0.5), 10, dimnames = list(id[21:30], NULL))
+#' gamma <- matrix(0.4, dimnames = list("MF", "MF"))
+#'
+#' hutchH(ped, M, gamma = gamma, centred = "0.5", numVectors = 20)
+#'
 #' @export
 hutchH <- function(
     X,

@@ -184,6 +184,21 @@ is given for this combination, and for \code{gamma} with frequencies other
 than 0.5. No check is possible when \code{X} is an \eqn{L^{-1}} matrix.
 }
 
+\examples{
+# Small pedigree: "MF" is a metafounder, the parent of the five founders.
+set.seed(1)
+id <- as.character(1:30)
+sire <- c("0", rep("MF", 5), sapply(6:30, function(i) sample(id[1:(i - 1)], 1)))
+dam <- c("0", rep("MF", 5), sapply(6:30, function(i) sample(id[1:(i - 1)], 1)))
+ped <- pedigreeTools::pedigree(sire = sire, dam = dam, label = c("MF", id))
+M <- matrix(rbinom(10 * 100, 2, 0.5), 10, dimnames = list(id[21:30], NULL))
+gamma <- matrix(0.4, dimnames = list("MF", "MF"))
+
+fit <- rhpca(ped, M, gamma = gamma, centred = "0.5", rho = 3, numVectorsTrace = 20)
+summary(fit)
+plot(fit)
+
+}
 \references{
 Christensen, O. F. (2012). Compatibility of pedigree-based and marker-based
 relationship matrices for single-step genetic evaluation. \emph{Genetics

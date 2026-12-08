@@ -2,12 +2,13 @@
 % Please edit documentation in R/plot.R
 \name{dspc}
 \alias{dspc}
-\title{Add a downsampling index to an rhpca object}
+\title{Add a downsampling index to a PCA object}
 \usage{
 dspc(pc, to = 10000)
 }
 \arguments{
-\item{pc}{An object of class \code{rhpca}.}
+\item{pc}{An object of class \code{rhpca}, or \code{rppca} from
+\pkg{randPedPCA}. Both packages export functions with this name.}
 
 \item{to}{Downsampling target.  Interpreted as follows:
 \itemize{
@@ -18,9 +19,23 @@ dspc(pc, to = 10000)
 }}
 }
 \value{
-Invisibly, the \code{rhpca} object with a \code{ds} slot added.
+Invisibly, the same object with a \code{ds} slot added.
 }
 \description{
 Stores a subset index in the \code{ds} slot so that \code{plot.rhpca} only
-draws a manageable number of points.
+draws a manageable number of points. The PCA itself is not changed.
+}
+\examples{
+# Small pedigree: "MF" is a metafounder, the parent of the five founders.
+set.seed(1)
+id <- as.character(1:30)
+sire <- c("0", rep("MF", 5), sapply(6:30, function(i) sample(id[1:(i - 1)], 1)))
+dam <- c("0", rep("MF", 5), sapply(6:30, function(i) sample(id[1:(i - 1)], 1)))
+ped <- pedigreeTools::pedigree(sire = sire, dam = dam, label = c("MF", id))
+M <- matrix(rbinom(10 * 100, 2, 0.5), 10, dimnames = list(id[21:30], NULL))
+gamma <- matrix(0.4, dimnames = list("MF", "MF"))
+
+fit <- rhpca(ped, M, gamma = gamma, centred = "0.5", rho = 3, numVectorsTrace = 20)
+plot(dspc(fit, to = 10))
+
 }

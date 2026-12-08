@@ -90,6 +90,19 @@ s + ncol(Q) + t vector products. A zero-rank sketch contributes zero to the
 first term. The returned stochastic estimate has no confidence interval;
 \code{rhpca} validates it before reporting spectral proportions.
 }
+\examples{
+# Small pedigree: "MF" is a metafounder, the parent of the five founders.
+set.seed(1)
+id <- as.character(1:30)
+sire <- c("0", rep("MF", 5), sapply(6:30, function(i) sample(id[1:(i - 1)], 1)))
+dam <- c("0", rep("MF", 5), sapply(6:30, function(i) sample(id[1:(i - 1)], 1)))
+ped <- pedigreeTools::pedigree(sire = sire, dam = dam, label = c("MF", id))
+M <- matrix(rbinom(10 * 100, 2, 0.5), 10, dimnames = list(id[21:30], NULL))
+gamma <- matrix(0.4, dimnames = list("MF", "MF"))
+
+hutchH(ped, M, gamma = gamma, centred = "0.5", numVectors = 20)
+
+}
 \references{
 Meyer, R. A., Musco, C., Musco, C., & Woodruff, D. P. (2021).
 Hutch++: Optimal Stochastic Trace Estimation.

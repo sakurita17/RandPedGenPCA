@@ -4,10 +4,10 @@
 \alias{autoplot.rhpca}
 \title{ggplot2 scatter plot of rhpca PC scores}
 \usage{
-\method{autoplot}{rhpca}(x, dims = c(1, 2), colour = NULL, xlab = NULL, ylab = NULL, ...)
+\method{autoplot}{rhpca}(object, dims = c(1, 2), colour = NULL, xlab = NULL, ylab = NULL, ...)
 }
 \arguments{
-\item{x}{An object of class \code{rhpca}.}
+\item{object}{An object of class \code{rhpca}.}
 
 \item{dims}{Integer vector of length 2.  Which PCs to plot (default
 \code{c(1, 2)}).}
@@ -27,4 +27,18 @@ A \code{ggplot} object.
 Produces a \pkg{ggplot2} scatter plot of two principal components.
 Axis labels include the percentage of variance explained when \code{varProps}
 is present.  Large datasets can be pre-thinned with \code{\link{dspc}}.
+}
+\examples{
+# Small pedigree: "MF" is a metafounder, the parent of the five founders.
+set.seed(1)
+id <- as.character(1:30)
+sire <- c("0", rep("MF", 5), sapply(6:30, function(i) sample(id[1:(i - 1)], 1)))
+dam <- c("0", rep("MF", 5), sapply(6:30, function(i) sample(id[1:(i - 1)], 1)))
+ped <- pedigreeTools::pedigree(sire = sire, dam = dam, label = c("MF", id))
+M <- matrix(rbinom(10 * 100, 2, 0.5), 10, dimnames = list(id[21:30], NULL))
+gamma <- matrix(0.4, dimnames = list("MF", "MF"))
+
+fit <- rhpca(ped, M, gamma = gamma, centred = "0.5", rho = 3, numVectorsTrace = 20)
+ggplot2::autoplot(fit, colour = rownames(fit$x) \%in\% rownames(M))
+
 }

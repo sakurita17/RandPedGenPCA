@@ -1,21 +1,102 @@
 # randPedGenPCA
 
-`rhpca()` approximates leading eigenpairs of a hybrid relationship operator
-without constructing the full dense matrix. `pedigreeTools::getHx()` supplies
-all relationship products; its mathematical construction is unchanged.
+Fast principal component analysis (PCA) of the hybrid relationship matrix H,
+which combines pedigree and genomic relationships. `rhpca()` approximates the
+leading components without constructing H, so it can be used with large
+pedigrees.
+
+## Installation
+
+The package needs the development version of `pedigreeTools`. The CRAN version
+does not have the required functions. Install both in this order:
 
 ```r
-pc <- rhpca(ped, M, rho = 5, q = 2, l = 15,
-            centredH = FALSE, centred = "0.5", numVectorsTrace = 50)
-pc_centered <- rhpca(ped, M, rho = 5, q = 2, l = 15,
-                     centredH = TRUE, centred = "observed", numVectorsTrace = 50)
-attr(pc, "diagnostics")
+# install.packages("remotes")
+remotes::install_github("sakurita17/pedigreeTools",
+                        ref = "optimization/opt002-masuda-solvers")
+remotes::install_github("sakurita17/RandPedGenPCA", subdir = "randPedGenPCA",
+                        ref = "optimization/opt002-masuda-solvers")
 ```
 
-`centredH = FALSE` selects K = H; `TRUE` selects K = CHC, where
-C = I - 11'/n. Products use `centerCols(getHx(centerCols(V)))`, without
-forming C. The independent argument `centred` selects genotype centring:
-`"0.5"`, `"observed"`, or `"alleleFreq"` with supplied frequencies.
+## Input
+
+* `ped`: a pedigree made with `pedigreeTools::pedigree()`.
+* `M`: genotypes coded 0, 1 or 2, with individuals in rows and markers in
+  columns. Row names are the individual IDs. Missing genotypes are not allowed.
+  `M` can be a matrix or a PLINK BED file opened with `BEDMatrix`.
+
+## PCA with metafounders
+
+Metafounders represent the base populations. Put them first in the pedigree, as
+parents of the founders. This example has two base populations:
+
+```r
+library(pedigreeTools)
+library(randPedGenPCA)
+
+set.seed(1)
+id   <- as.character(1:60)
+pop  <- rep(c("A", "B"), 30)
+draw <- function(i) sample(id[seq_len(i - 1)][pop[seq_len(i - 1)] == pop[i]], 1)
+sire <- c(paste0("MF_", pop[1:10]), sapply(11:60, draw))
+dam  <- c(paste0("MF_", pop[1:10]), sapply(11:60, draw))
+ped  <- pedigree(sire  = c("0", "0", sire), dam = c("0", "0", dam),
+                 label = c("MF_A", "MF_B", id))
+
+# Genotypes of the last 30 individuals
+freq <- list(A = runif(500), B = runif(500))
+M <- t(sapply(31:60, function(i) rbinom(500, 2, freq[[pop[i]]])))
+rownames(M) <- id[31:60]
+
+# Relationships among metafounders, estimated from the data
+gamma <- getGammaL(ped, M, nmf = 2)$gamma
+
+fit <- rhpca(ped, M, gamma = gamma, centred = "0.5", rho = 5, numVectorsTrace = 50)
+summary(fit)
+ggplot2::autoplot(fit, colour = c("MF", "MF", pop))
+```
+
+`rhpca()` does not estimate `gamma`. If the pedigree has metafounders, always
+supply it.
+
+## PCA without metafounders
+
+Leave out `gamma`, and use founder allele frequencies if you know them:
+
+```r
+fit <- rhpca(ped, M, centred = "alleleFreq", alleleFreq = founder_freq, rho = 5)
+```
+
+## Which allele frequencies?
+
+G and the pedigree relationships must refer to the same base population.
+
+| Analysis | Use |
+|---|---|
+| With metafounders | `centred = "0.5"` (default) |
+| Without metafounders, founder frequencies known | `centred = "alleleFreq"` |
+| Without metafounders, founder frequencies unknown | `centred = "observed"`, an approximation |
+
+`rhpca()` warns if 0.5 is used without `gamma`, or `gamma` with other
+frequencies. See `?rhpca` for the theory and references.
+
+`centredH = TRUE` is a separate option: it centres H itself, not the genotypes.
+
+## Plots
+
+| Function | Result |
+|---|---|
+| `summary(fit)` | Variance explained by each component (needs `numVectorsTrace`) |
+| `plot(fit)`, `ggplot2::autoplot(fit)` | Two components |
+| `plot3D(fit)`, `plot3DWithProj(fit)` | Three components (needs `rgl`) |
+| `dspc(fit, to = 10000)` | Keeps 10,000 random individuals for plotting |
+
+`randPedPCA` has functions with the same names. If both packages are loaded, use
+for example `randPedGenPCA::plot3D()`.
+
+## Numerical details
+
+In this section, K is H, or CHC when `centredH = TRUE`, where C = I - 11'/n.
 
 A Gaussian sketch is multiplied by K, with q orthonormalised power iterations.
 Pivoted QR removes numerically dependent columns. The full surviving sketch

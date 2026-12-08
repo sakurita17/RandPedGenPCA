@@ -1,3 +1,11 @@
+# randPedGenPCA 0.0.0.9008
+
+* `dspc()` also accepts `rppca` objects from randPedPCA.
+* The first argument of `autoplot()` for `rhpca` objects is now `object`, as in
+  ggplot2.
+* Add examples to the help pages, and installation and metafounder instructions
+  to the README.
+
 # randPedGenPCA 0.0.0.9007
 
 * Remove support for genotypes prepared with `pedigreeTools::prepareGx()`, which

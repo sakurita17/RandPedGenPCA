@@ -16,7 +16,7 @@ package checks; unset `RPGPCA_ROOT` when checking an installed build:
 
 ```sh
 R CMD build randPedGenPCA
-R CMD check --no-manual randPedGenPCA_0.0.0.9000.tar.gz
+R CMD check --no-manual randPedGenPCA_*.tar.gz
 ```
 
 Tests cover both H and CHC, all genotype-centring modes, reordered genotype

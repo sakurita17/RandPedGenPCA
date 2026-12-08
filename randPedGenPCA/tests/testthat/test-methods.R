@@ -9,3 +9,13 @@ test_that("rhpca methods are registered and run", {
   on.exit(grDevices::dev.off())
   expect_error(plot(fit), NA)
 })
+
+test_that("dspc() accepts rhpca and rppca objects", {
+  x <- matrix(1:20, 10)
+  for (cl in c("rhpca", "rppca")) {
+    fit <- structure(list(x = x), class = cl)
+    expect_length(suppressMessages(dspc(fit, to = 4))$ds, 4)
+    expect_s3_class(dspc(fit, to = NA), cl)
+  }
+  expect_error(dspc(list(x = x)))
+})
