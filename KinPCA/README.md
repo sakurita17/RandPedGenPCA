@@ -12,11 +12,13 @@ does not have the required functions. Install both in this order:
 
 ```r
 # install.packages("remotes")
-remotes::install_github("sakurita17/pedigreeTools",
-                        ref = "optimization/opt002-masuda-solvers")
-remotes::install_github("sakurita17/RandPedGenPCA", subdir = "KinPCA",
-                        ref = "optimization/opt002-masuda-solvers")
+remotes::install_github("sakurita17/pedigreeTools")
+remotes::install_github("sakurita17/RandPedGenPCA", subdir = "KinPCA")
 ```
+
+This installs the latest version. For a fixed version, add `ref` with a
+release tag, for example `ref = "v0.3.0.9002"` for pedigreeTools and
+`ref = "KinPCA-0.0.0.9008"` for KinPCA.
 
 ## Input
 
