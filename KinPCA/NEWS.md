@@ -1,18 +1,19 @@
-# randPedGenPCA 0.0.0.9008
+# KinPCA 0.0.0.9008
 
+* Package renamed from `randPedGenPCA` to `KinPCA`. Use `library(KinPCA)`.
 * `dspc()` also accepts `rppca` objects from randPedPCA.
 * The first argument of `autoplot()` for `rhpca` objects is now `object`, as in
   ggplot2.
 * Add examples to the help pages, and installation and metafounder instructions
   to the README.
 
-# randPedGenPCA 0.0.0.9007
+# KinPCA 0.0.0.9007
 
 * Remove support for genotypes prepared with `pedigreeTools::prepareGx()`, which
   no longer exists. Pass the genotypes directly. Results are unchanged.
 * Require pedigreeTools >= 0.3.0.9000. CRAN 0.3 lacks the functions needed here.
 
-# randPedGenPCA 0.0.0.9005
+# KinPCA 0.0.0.9005
 
 * Warn in `rhpca()` and `hutchH()` when the allele frequencies and `gamma` refer
   to different base populations: 0.5 without `gamma`, or `gamma` with other
@@ -21,7 +22,7 @@
 * Register the `print()`, `summary()`, `plot()` and `autoplot()` methods for
   `rhpca` objects, and export `plot3D()`, `plot3DWithProj()` and `dspc()`.
 
-# randPedGenPCA 0.0.0.9003
+# KinPCA 0.0.0.9003
 
 * Use one production route for every pedigree/genotyping size: exact dependency
   reduction followed by one cached direct factorization shared by Hutch++ and PCA.
@@ -29,7 +30,7 @@
 * Cholesky and PCG remain explicit experimental/reference options; no size-based
   strategy switch is introduced. Public calls need no solver selection.
 
-# randPedGenPCA 0.0.0.9002
+# KinPCA 0.0.0.9002
 
 * OPT-002: expose solver, solver_tol, solver_maxiter and solver_preconditioner
   controls for PCA and Hutch++. Cached Cholesky remains the default.
@@ -37,7 +38,7 @@
 * Save plain solver diagnostics in the PCA diagnostic attribute.
 * Require pedigreeTools >= 0.2.0.9002. No solver silently replaces a failed PCG run.
 
-# randPedGenPCA 0.0.0.9001
+# KinPCA 0.0.0.9001
 
 * OPT-001 (2026-11-05): prepare one bound Masuda factorization per fixed H/CHC
   operator and share it between Hutch++ trace estimation and PCA iterations.

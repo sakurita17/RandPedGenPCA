@@ -1,4 +1,4 @@
-Package: randPedGenPCA
+Package: KinPCA
 Type: Package
 Title: Randomized PCA for Pedigree-Based Genomic Relationship Matrices
 Version: 0.0.0.9008

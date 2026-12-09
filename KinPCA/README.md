@@ -1,4 +1,4 @@
-# randPedGenPCA
+# KinPCA
 
 Fast principal component analysis (PCA) of the hybrid relationship matrix H,
 which combines pedigree and genomic relationships. `rhpca()` approximates the
@@ -14,7 +14,7 @@ does not have the required functions. Install both in this order:
 # install.packages("remotes")
 remotes::install_github("sakurita17/pedigreeTools",
                         ref = "optimization/opt002-masuda-solvers")
-remotes::install_github("sakurita17/RandPedGenPCA", subdir = "randPedGenPCA",
+remotes::install_github("sakurita17/RandPedGenPCA", subdir = "KinPCA",
                         ref = "optimization/opt002-masuda-solvers")
 ```
 
@@ -32,7 +32,7 @@ parents of the founders. This example has two base populations:
 
 ```r
 library(pedigreeTools)
-library(randPedGenPCA)
+library(KinPCA)
 
 set.seed(1)
 id   <- as.character(1:60)
@@ -92,7 +92,7 @@ frequencies. See `?rhpca` for the theory and references.
 | `dspc(fit, to = 10000)` | Keeps 10,000 random individuals for plotting |
 
 `randPedPCA` has functions with the same names. If both packages are loaded, use
-for example `randPedGenPCA::plot3D()`.
+for example `KinPCA::plot3D()`.
 
 ## Numerical details
 

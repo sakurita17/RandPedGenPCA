@@ -1,5 +1,5 @@
 # Small reproducible example; explicit matrices are for validation only.
-library(randPedGenPCA)
+library(KinPCA)
 set.seed(42)
 ped <- pedigreeTools::pedigree(
     sire = c(0, 0, 1, 1, 3, 3), dam = c(0, 0, 2, 2, 4, 4),

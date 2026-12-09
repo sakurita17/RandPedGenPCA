@@ -1,4 +1,4 @@
-#' randPedGenPCA: Randomized PCA for Pedigree-Based Genomic Relationship Matrices
+#' KinPCA: Randomized PCA for Pedigree-Based Genomic Relationship Matrices
 #'
 #' Fast randomized PCA and Hutch++ trace estimation for the implicit H matrix
 #' arising in animal breeding, without ever forming H explicitly.  Uses

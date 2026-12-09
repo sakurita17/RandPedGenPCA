@@ -9,7 +9,7 @@
 #   devtools::document()          # inside the pedigreeTools project
 #   devtools::install_local(...)  # install the updated package
 #
-# Full instructions: randPedGenPCA/tests/README.md
+# Full instructions: KinPCA/tests/README.md
 # ─────────────────────────────────────────────────────────────────────────────
 
 # ── Shared test data (mirrors pedigreeTools/tests/testthat/test-genomic.R) ────
@@ -53,7 +53,7 @@ load_pkg_env <- function() {
     for (f in c("utils.R", "rhpca.R", "hutchH.R"))
       sys.source(file.path(pkg_R, f), envir = env)
   } else {
-    ns <- asNamespace("randPedGenPCA")
+    ns <- asNamespace("KinPCA")
     env <- new.env(parent = ns)
     for (name in ls(ns, all.names = TRUE)) {
       obj <- get(name, ns)
